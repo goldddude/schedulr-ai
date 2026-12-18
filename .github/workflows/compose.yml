@@ -1,0 +1,41 @@
+name: Verify scheduling stack
+on:
+  push:
+  pull_request:
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start services
+        run: docker compose up --build -d
+        env:
+          DB_PASSWORD: test_password
+          MCP_SERVICE_TOKEN: test_service_token
+      - name: Exercise API and MCP through agent
+        env:
+          DB_PASSWORD: test_password
+          MCP_SERVICE_TOKEN: test_service_token
+        run: |
+          set -eu
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8000/health > /dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://localhost:8000/health
+          curl -fsS -X POST http://localhost:8000/api/auth/register -H 'Content-Type: application/json' -d '{"username":"reviewer","password":"Test-Password-1234!","full_name":"Reviewer","email":"reviewer@example.com"}'
+          TOKEN=$(curl -fsS -X POST http://localhost:8000/api/auth/login -H 'Content-Type: application/json' -d '{"username":"reviewer","password":"Test-Password-1234!"}' | python -c 'import json,sys; print(json.load(sys.stdin)["token"])')
+          curl -fsS http://localhost:8000/api/admin/connections -H "Authorization: Bearer $TOKEN" | python -c 'import json,sys; d=json.load(sys.stdin); assert d["database"]=="Connected" and d["mcp"]=="Connected",d'
+          curl -fsS -X POST http://localhost:8000/api/agent/execute -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"text":"Book a review tomorrow at 3 PM"}' | python -c 'import json,sys; d=json.load(sys.stdin); assert d["status"]=="success",d'
+      - name: Container logs
+        if: failure()
+        run: docker compose logs
+        env:
+          DB_PASSWORD: test_password
+          MCP_SERVICE_TOKEN: test_service_token
+      - name: Stop services
+        if: always()
+        run: docker compose down -v
+        env:
+          DB_PASSWORD: test_password
+          MCP_SERVICE_TOKEN: test_service_token
