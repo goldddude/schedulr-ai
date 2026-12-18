@@ -40,4 +40,4 @@ The tests cover authentication, appointment operations, attendee management, con
 
 ## Current limitations
 
-The assistant uses rule-based interpretation. Users share one calendar. Attendee names do not trigger email invitations, and external calendar integrations are not implemented. Public signup and the shared MCP service token are intended for demonstration use. Docker Compose and public deployment have not been verified in this environment. Public API and MCP URLs are not yet available.
+The assistant uses rule-based interpretation. Users share one calendar. Attendee names do not trigger email invitations, and external calendar integrations are not implemented. Public signup and the shared MCP service token are intended for demonstration use. Docker Compose is verified by the GitHub Actions workflow. Public deployment has not been verified. Public API and MCP URLs are not yet available.
