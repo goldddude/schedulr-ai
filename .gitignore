@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+*.db
+*.db-journal
+*.sqlite*
+.venv/
+
+_backup_before_*/
+Apply_Schedulr_Landing_Fix.bat
